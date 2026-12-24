@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Keep in step with the Godot you develop with (BUILDING.md, project.godot). Bumping it refreshes the cache below.
+  # Keep in step with the Godot you develop with (BUILDING.md, project.godot).
   GODOT_VERSION: '4.7.2'
 
 jobs:
@@ -48,19 +48,8 @@ jobs:
       - name: Unit tests
         run: dotnet test tests/Curitibia.Tests --nologo
 
-      # The Godot editor and the two export templates we need (about 300 MB) are cached between runs, so the
-      # 1.2 GB official templates download below only happens the first time or when GODOT_VERSION changes.
-      - name: Cache Godot and export templates
-        id: godot-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/godot
-            ~/.local/share/godot/export_templates
-          key: godot-${{ env.GODOT_VERSION }}-mono-linux-v1
-
+      # Downloaded on every run (the official templates archive is 1.2 GB); deliberately not cached.
       - name: Download Godot and the export templates
-        if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
